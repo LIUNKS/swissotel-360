@@ -1,5 +1,6 @@
 package com.swissotel.swissotel360.stays.application.internal.outboundservices.acl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -11,5 +12,6 @@ public record StayReservationSnapshot(
 		LocalDate checkIn,
 		LocalDate checkOut,
 		String status,
-		Long internalId) {
+		Long internalId,
+		BigDecimal totalAmount) {
 }

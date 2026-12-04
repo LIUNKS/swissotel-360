@@ -38,7 +38,8 @@ public class BillingIntegrationEventListener {
 			throw new AmqpRejectAndDontRequeueException("Invalid StayCheckedIn event: missing stayId");
 		}
 		try {
-			commands.registerFolio(new RegisterFolioCommand(event.stayId()));
+			commands.registerFolio(new RegisterFolioCommand(event.stayId(), event.reservationCode(),
+					event.roomChargeAmount()));
 		} catch (DataIntegrityViolationException ex) {
 			if (queries.findFolioByStayId(event.stayId()).isPresent()
 					|| processedEvents.exists("stay.checked-in:" + event.stayId())) {

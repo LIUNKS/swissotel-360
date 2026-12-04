@@ -39,7 +39,7 @@ public class SpringStayEventPublisher implements StayEventPublisher {
 	private static Object toIntegration(Stay saved, Object event) {
 		return switch (event) {
 			case StayCheckedIn e -> new StayCheckedInIntegrationEvent(e.id().value(), saved.dbId(), e.reservationId(),
-					e.guestId(), e.roomId(), saved.checkedInAt());
+					e.guestId(), e.roomId(), saved.checkedInAt(), e.reservationCode(), e.roomChargeAmount());
 			case StayCheckedOut e -> new StayCheckedOutIntegrationEvent(e.id().value(), saved.dbId(), e.guestId(),
 					e.roomId(), saved.checkedOutAt());
 			default -> null;

@@ -8,6 +8,7 @@ import com.swissotel.swissotel360.stays.domain.model.DigitalKey;
 import com.swissotel.swissotel360.stays.domain.model.StayId;
 import com.swissotel.swissotel360.stays.domain.model.StayStatus;
 import com.swissotel.swissotel360.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,10 +46,12 @@ public final class Stay extends AbstractDomainAggregateRoot<Stay> {
 	}
 
 	/** Opens a stay and auto-issues its first digital key. */
-	public static Stay checkIn(Long reservationId, Long roomId, Long guestId, Long checkedInBy, Instant now) {
+	public static Stay checkIn(Long reservationId, Long roomId, Long guestId, Long checkedInBy, Instant now,
+			String reservationCode, BigDecimal roomChargeAmount) {
 		var stay = new Stay(StayId.newId(), null, reservationId, roomId, guestId, now, null, StayStatus.ACTIVE,
 				checkedInBy, List.of(DigitalKey.issue(now)));
-		stay.registerDomainEvent(new StayCheckedIn(stay.id, reservationId, guestId, roomId));
+		stay.registerDomainEvent(new StayCheckedIn(stay.id, reservationId, guestId, roomId, reservationCode,
+				roomChargeAmount));
 		return stay;
 	}
 

@@ -40,7 +40,7 @@ public class ReservationsContextFacadeAdapter implements ReservationsContextFaca
 	private static ReservationContextSnapshot toSnapshot(
 			com.swissotel.swissotel360.reservations.application.dto.ReservationSnapshot s) {
 		return new ReservationContextSnapshot(s.publicId(), s.code(), s.guestId().value(), s.roomTypeId().value(),
-				s.checkIn(), s.checkOut(), s.status(), s.internalId());
+				s.checkIn(), s.checkOut(), s.status(), s.internalId(), s.totalAmount());
 	}
 
 	@Override

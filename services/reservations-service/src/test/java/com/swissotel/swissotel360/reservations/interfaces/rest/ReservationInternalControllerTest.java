@@ -27,7 +27,7 @@ class ReservationInternalControllerTest {
 		var in = LocalDate.of(2026, 11, 22);
 		var out = LocalDate.of(2026, 11, 24);
 		var snapshot = new ReservationContextSnapshot(resPublicId, "SW26-ABC12345", 10L, 2L, in, out, "confirmed",
-				42L);
+				42L, new java.math.BigDecimal("350.00"));
 
 		when(facade.countActiveReservationsOverlapping(2L, in, out)).thenReturn(4L);
 		when(facade.hasReservationsForRoomType(2L)).thenReturn(true);

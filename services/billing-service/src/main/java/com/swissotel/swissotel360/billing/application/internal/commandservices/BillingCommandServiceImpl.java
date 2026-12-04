@@ -53,7 +53,15 @@ public final class BillingCommandServiceImpl implements BillingCommandService {
 		if (folios.findByStayId(command.stayId()).isPresent()) {
 			log.debug("Folio already exists for stay {}", command.stayId());
 		} else {
-			folios.save(Folio.open(command.stayId()));
+			var folio = Folio.open(command.stayId());
+			// ponytail: prepaid (IMMEDIATE) reservations would be double-charged once a real prepayment adapter
+			// exists (today UnavailablePrepaymentAdapter means none are prepaid); skip them here then.
+			if (command.roomChargeAmount() != null && command.roomChargeAmount().signum() > 0) {
+				var concept = command.reservationCode() == null || command.reservationCode().isBlank()
+						? "Alojamiento" : "Alojamiento " + command.reservationCode();
+				folio.addCharge(concept, command.roomChargeAmount(), null, Instant.now(clock));
+			}
+			folios.save(folio);
 		}
 		processedEvents.markProcessed(eventKey, STAY_CHECKED_IN_EVENT, Instant.now(clock));
 	}

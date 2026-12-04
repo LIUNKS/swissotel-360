@@ -33,20 +33,20 @@ class BillingIntegrationEventListenerTest {
 
 	@Test
 	void handlesStayCheckedInAndRejectsMalformedPayloadsWithoutRequeue() {
-		var event = new StayCheckedInEventMessage(UUID.randomUUID(), 42L, 1L, 2L, 3L, Instant.now());
+		var event = new StayCheckedInEventMessage(UUID.randomUUID(), 42L, 1L, 2L, 3L, Instant.now(), "SW26-X", null);
 		listener.onStayCheckedIn(event);
-		verify(commands).registerFolio(new RegisterFolioCommand(42L));
+		verify(commands).registerFolio(new RegisterFolioCommand(42L, "SW26-X", null));
 
 		assertThrows(AmqpRejectAndDontRequeueException.class, () -> listener.onStayCheckedIn(null));
 		assertThrows(AmqpRejectAndDontRequeueException.class,
-				() -> listener.onStayCheckedIn(new StayCheckedInEventMessage(UUID.randomUUID(), null, 1L, 2L, 3L, null)));
+				() -> listener.onStayCheckedIn(new StayCheckedInEventMessage(UUID.randomUUID(), null, 1L, 2L, 3L, null, null, null)));
 	}
 
 	@Test
 	void handlesConcurrentStayCheckedInDuplicateIdempotentlyWhileRethrowingRealIntegrityErrors() {
-		var event = new StayCheckedInEventMessage(UUID.randomUUID(), 42L, 1L, 2L, 3L, Instant.now());
+		var event = new StayCheckedInEventMessage(UUID.randomUUID(), 42L, 1L, 2L, 3L, Instant.now(), "SW26-X", null);
 		doThrow(new DataIntegrityViolationException("duplicate")).when(commands)
-				.registerFolio(new RegisterFolioCommand(42L));
+				.registerFolio(new RegisterFolioCommand(42L, "SW26-X", null));
 
 		when(queries.findFolioByStayId(42L)).thenReturn(Optional.of(Folio.open(42L)));
 		assertDoesNotThrow(() -> listener.onStayCheckedIn(event));

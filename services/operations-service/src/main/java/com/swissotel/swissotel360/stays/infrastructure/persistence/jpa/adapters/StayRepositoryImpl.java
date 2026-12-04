@@ -73,6 +73,12 @@ public class StayRepositoryImpl implements StayRepository {
 	}
 
 	@Override
+	public List<Stay> findActiveByGuestId(Long guestId) {
+		return stays.findByGuestIdAndStatusOrderByCheckedInAtDesc(guestId, StayStatus.ACTIVE.code()).stream()
+				.map(this::toDomain).toList();
+	}
+
+	@Override
 	public List<Stay> findAll(StayStatus status) {
 		// ponytail: unpaged and one key query per stay; add paging/join fetch if the stay volume grows
 		var found = status == null ? stays.findAllByOrderByCheckedInAtDesc()

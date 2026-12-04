@@ -45,6 +45,11 @@ public class HttpStayCollaboratorsAdapter implements StayCollaboratorsOutboundSe
 	}
 
 	@Override
+	public Optional<StayGuestSnapshot> findGuestByUserId(Long userId) {
+		return getOrEmpty(() -> guests.getByUserId(userId));
+	}
+
+	@Override
 	public Optional<StayRoomSnapshot> findRoom(UUID roomPublicId) {
 		return getOrEmpty(() -> rooms.getByPublicId(roomPublicId));
 	}
