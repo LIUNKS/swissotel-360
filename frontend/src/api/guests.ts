@@ -22,3 +22,7 @@ export const updateGuest = (publicId: string, b: UpdateGuestRequest) => api<Gues
 export const linkGuestAccount = (publicId: string, userPublicId: string) =>
   api<Guest>('POST', `/guests/${publicId}/link-account`, { body: { userPublicId } })
 export const listDocumentTypes = () => api<DocumentType[]>('GET', '/document-types')
+
+/** ROLE_GUEST self-service. GET -> 404 (GUEST_NOT_FOUND) when no profile; POST -> 201, 409 if already linked / document taken. */
+export const getMyGuestProfile = () => api<Guest>('GET', '/guests/me')
+export const createMyGuestProfile = (b: CreateGuestRequest) => api<Guest>('POST', '/guests/me', { body: b })

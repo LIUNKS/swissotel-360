@@ -34,3 +34,6 @@ export const listServiceRequests = (q: { stayId?: string; status?: RequestStatus
 export const getServiceRequest = (id: string) => api<ServiceRequest>('GET', `/service-requests/${id}`).then(lower)
 export const updateServiceRequestStatus = (id: string, status: 'in_progress' | 'completed', chargeAmount?: number) =>
   api<ServiceRequest>('PATCH', `/service-requests/${id}/status`, { body: { status, chargeAmount } }).then(lower)
+
+/** Caller's ACTIVE stays; [] when the caller has no guest profile. */
+export const listMyStays = () => api<StaySummary[]>('GET', '/stays/mine').then((a) => a.map(lower))

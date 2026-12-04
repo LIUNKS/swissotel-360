@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import { reservations } from '../../api'
 import { buttonClass, EmptyState, ErrorState, Skeleton, StaggerItem, StaggerList, StatusBadge } from '../../components'
 import { formatDate, formatMoney } from '../../lib/format'
+import ProfileForm from './parts/ProfileForm'
 import { isProfileRequired, Title } from './parts/common'
 
 export default function MisReservas() {
@@ -16,7 +17,7 @@ export default function MisReservas() {
       {q.isLoading ? (
         <div className="col" aria-busy="true" aria-label="Cargando">{[0, 1, 2].map((i) => <div key={i} className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}><Skeleton h={14} w="40%" /><Skeleton h={22} w="60%" /><Skeleton h={14} w="80%" /></div>)}</div>
       ) : isProfileRequired(q.error) ? (
-        <EmptyState title="Aún no tienes perfil de huésped" hint="Acércate a recepción para completar tu registro y poder ver y crear reservas." />
+        <ProfileForm onDone={() => q.refetch()} />
       ) : q.isError ? (
         <ErrorState onRetry={() => q.refetch()} />
       ) : !list?.length ? (

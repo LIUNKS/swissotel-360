@@ -7,6 +7,7 @@ import type { PaymentType } from '../../api/reservations'
 import { Button, buttonClass, ErrorState, useToast } from '../../components'
 import { errMessage } from '../../lib/forms'
 import { formatDate, formatMoney } from '../../lib/format'
+import ProfileForm from './parts/ProfileForm'
 import { Back, isProfileRequired, MissingParams, rangeError, roomQS, Row, SummaryCardSkeleton, Title, useRoomParams } from './parts/common'
 
 const OPTS: { v: PaymentType; t: string; d: string; cta: string }[] = [
@@ -57,12 +58,7 @@ export default function Checkout() {
             ))}
           </fieldset>
           {pt === 'immediate' && <p className="hint" style={{ margin: 0 }}>El cronómetro empieza al tocar Reservar.</p>}
-          {isProfileRequired(create.error) && (
-            <div role="alert" className="alert" style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
-              <b>Tu cuenta aún no tiene perfil de huésped</b>
-              <span>Acércate a recepción para completar tu registro y luego vuelve a reservar.</span>
-            </div>
-          )}
+          {isProfileRequired(create.error) && <ProfileForm onDone={() => create.mutate()} />}
           <Button className="g-btn" loading={create.isPending} onClick={() => create.mutate()}>{OPTS.find((o) => o.v === pt)!.cta}</Button>
           <Link to="/" className={buttonClass('ghost')}>Cancelar</Link>
         </div>
