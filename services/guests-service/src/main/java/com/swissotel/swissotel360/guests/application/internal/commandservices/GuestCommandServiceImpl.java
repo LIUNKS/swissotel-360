@@ -11,6 +11,7 @@ import com.swissotel.swissotel360.guests.domain.model.valueobjects.IdentityDocum
 import com.swissotel.swissotel360.guests.application.internal.outboundservices.acl.IamGuestAccountOutboundService;
 import com.swissotel.swissotel360.guests.domain.model.aggregates.Guest;
 import com.swissotel.swissotel360.guests.domain.model.commands.CreateGuestCommand;
+import com.swissotel.swissotel360.guests.domain.model.commands.RegisterOwnGuestProfileCommand;
 import com.swissotel.swissotel360.guests.domain.model.commands.UpdateGuestCommand;
 import com.swissotel.swissotel360.guests.domain.repositories.DocumentTypeRepository;
 import com.swissotel.swissotel360.guests.domain.repositories.GuestRepository;
@@ -33,17 +34,37 @@ public class GuestCommandServiceImpl implements GuestCommandService {
 	@Override
 	@Transactional
 	public Guest create(CreateGuestCommand command) {
-		var code = command.documentTypeCode() == null ? "" : command.documentTypeCode().trim();
+		return createGuest(null, command.documentTypeCode(), command.documentNumber(), command.firstName(),
+				command.lastName(), command.email(), command.phone(), command.countryOfOrigin());
+	}
+
+	@Override
+	@Transactional
+	public Guest registerOwnProfile(RegisterOwnGuestProfileCommand command) {
+		if (command.userId() == null) {
+			throw new IllegalArgumentException("IAM user identifier is required");
+		}
+		if (guestRepository.existsByUserId(command.userId())) {
+			throw new UserAlreadyLinkedException();
+		}
+		// Never claims an existing profile (staff-created): a duplicate document is rejected.
+		return createGuest(command.userId(), command.documentTypeCode(), command.documentNumber(),
+				command.firstName(), command.lastName(), command.email(), command.phone(),
+				command.countryOfOrigin());
+	}
+
+	private Guest createGuest(Long userId, String documentTypeCode, String documentNumber, String firstName,
+			String lastName, String email, String phone, String countryOfOrigin) {
+		var code = documentTypeCode == null ? "" : documentTypeCode.trim();
 		var documentType = documentTypeRepository.findByCode(code)
 				.orElseThrow(() -> new DocumentTypeNotFoundException(code));
-		var identityDocument = new IdentityDocumentNumber(documentType.code(), command.documentNumber());
+		var identityDocument = new IdentityDocumentNumber(documentType.code(), documentNumber);
 		var number = identityDocument.value();
 		if (guestRepository.existsByDocument(documentType.id(), number)) {
 			throw new DuplicateGuestException(documentType.code(), number);
 		}
-		var guest = new Guest(null, null, null, documentType.id(), documentType.code(), number,
-				command.firstName(), command.lastName(), command.email(), command.phone(), command.countryOfOrigin(),
-				null);
+		var guest = new Guest(null, null, userId, documentType.id(), documentType.code(), number,
+				firstName, lastName, email, phone, countryOfOrigin, null);
 		return guestRepository.save(guest);
 	}
 

@@ -26,6 +26,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import com.swissotel.swissotel360.guests.domain.exceptions.GuestNotFoundException;
+import com.swissotel.swissotel360.guests.domain.model.commands.RegisterOwnGuestProfileCommand;
+import com.swissotel.swissotel360.shared.infrastructure.security.AuthenticatedUserPrincipal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import java.util.UUID;
 
 @RestController
@@ -65,6 +69,35 @@ public class GuestController {
 		var query = new FindGuestByDocumentQuery(documentTypeCode, documentNumber);
 		return ResponseEntity
 				.ok(GuestResource.from(queryService.findByDocument(query.documentTypeCode(), query.documentNumber())));
+	}
+
+	@GetMapping("/me")
+	@PreAuthorize("isAuthenticated()")
+	@Operation(summary = "Get the caller's own guest profile", security = @SecurityRequirement(name = "bearerAuth"))
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Guest found", content = @Content(schema = @Schema(implementation = GuestResource.class))),
+			@ApiResponse(responseCode = "404", description = "Caller has no guest profile"),
+			@ApiResponse(responseCode = "401", description = "Authentication required") })
+	public ResponseEntity<GuestResource> getMe(@AuthenticationPrincipal AuthenticatedUserPrincipal principal) {
+		return ResponseEntity.ok(GuestResource.from(queryService.findByUserId(principal.userId())
+				.orElseThrow(() -> new GuestNotFoundException("me"))));
+	}
+
+	@PostMapping("/me")
+	@PreAuthorize("isAuthenticated()")
+	@Operation(summary = "Create and link the caller's own guest profile", security = @SecurityRequirement(name = "bearerAuth"))
+	@ApiResponses({
+			@ApiResponse(responseCode = "201", description = "Guest created and linked", content = @Content(schema = @Schema(implementation = GuestResource.class))),
+			@ApiResponse(responseCode = "400", description = "Invalid input"),
+			@ApiResponse(responseCode = "404", description = "Document type not found"),
+			@ApiResponse(responseCode = "409", description = "Caller already has a profile, or document already registered"),
+			@ApiResponse(responseCode = "401", description = "Authentication required") })
+	public ResponseEntity<GuestResource> registerMe(@AuthenticationPrincipal AuthenticatedUserPrincipal principal,
+			@Valid @RequestBody CreateGuestResource r) {
+		var command = new RegisterOwnGuestProfileCommand(principal.userId(), r.documentTypeCode(),
+				r.documentNumber(), r.firstName(), r.lastName(), r.email(), r.phone(), r.countryOfOrigin());
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(GuestResource.from(commandService.registerOwnProfile(command)));
 	}
 
 	@GetMapping("/{publicId}")

@@ -92,6 +92,25 @@ class GuestRestSecurityWebTest {
 				.andExpect(jsonPath("$..id").isEmpty());
 	}
 
+	@Test
+	void guestCanReachOwnProfileEndpointsAndMeIsNotShadowed() throws Exception {
+		var guest = new Guest(10L, UUID.randomUUID(), 9L, 1L, "DNI", "12345678",
+				"Ana", "Garcia", null, null, null, OffsetDateTime.now());
+		when(queryService.findByUserId(9L)).thenReturn(java.util.Optional.of(guest));
+		when(commandService.registerOwnProfile(any())).thenReturn(guest);
+		var auth = "Bearer " + createJwt("ROLE_GUEST", List.of());
+
+		mockMvc.perform(get("/api/v1/guests/me")).andExpect(status().isUnauthorized());
+		mockMvc.perform(get("/api/v1/guests/me").header(HttpHeaders.AUTHORIZATION, auth))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.publicId").value(guest.getPublicId().toString()));
+		mockMvc.perform(post("/api/v1/guests/me").header(HttpHeaders.AUTHORIZATION, auth)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"documentTypeCode":"DNI","documentNumber":"12345678","firstName":"Ana","lastName":"Garcia"}"""))
+				.andExpect(status().isCreated());
+	}
+
 	private static String createJwt(String role, List<String> permissions) {
 		var key = Keys.hmacShaKeyFor(TEST_SECRET.getBytes(StandardCharsets.UTF_8));
 		return Jwts.builder()

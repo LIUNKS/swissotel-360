@@ -34,7 +34,7 @@ public class ReservationsContextFacadeImpl implements ReservationFacade {
 	private ReservationSnapshot snapshot(Reservation r) {
 		return new ReservationSnapshot(r.id().value(), r.code().value(), r.guestId(), r.roomTypeId(),
 				r.period().checkIn(), r.period().checkOut(), r.status().code(),
-				repository.findInternalId(r.id()).orElseThrow());
+				repository.findInternalId(r.id()).orElseThrow(), r.totalAmount().amount());
 	}
 
 	@Override

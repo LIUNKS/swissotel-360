@@ -52,6 +52,14 @@ public class StayController {
 		return ResponseEntity.ok(queries.list(parsed).stream().map(StayRestMapper::toResource).toList());
 	}
 
+	@GetMapping("/mine")
+	@PreAuthorize("isAuthenticated()")
+	@Operation(summary = "List the caller's active stays", security = @SecurityRequirement(name = "bearerAuth"))
+	@ApiResponses({ @ApiResponse(responseCode = "200", description = "Active stays; empty when the caller has no guest profile") })
+	public ResponseEntity<List<StayResource>> mine() {
+		return ResponseEntity.ok(queries.listMine().stream().map(StayRestMapper::toResource).toList());
+	}
+
 	@GetMapping("/{stayId}")
 	@PreAuthorize("hasAnyAuthority('stays.checkin','stays.checkout')")
 	@Operation(summary = "Get a stay", security = @SecurityRequirement(name = "bearerAuth"))
