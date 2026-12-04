@@ -12,6 +12,9 @@ public interface StayQueryService {
 
 	List<StayView> list(StayStatus status);
 
+	/** Active stays of the authenticated user; empty when the user has no guest profile. */
+	List<StayView> listMine();
+
 	Optional<Stay> findByPublicId(UUID stayPublicId);
 
 	Optional<Stay> findById(Long id);

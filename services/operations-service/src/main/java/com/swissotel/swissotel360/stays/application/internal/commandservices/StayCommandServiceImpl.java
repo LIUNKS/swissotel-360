@@ -47,7 +47,7 @@ public final class StayCommandServiceImpl implements StayCommandService {
 		var room = pickRoom(command, reservation);
 
 		var stay = Stay.checkIn(reservation.internalId(), room.id(), reservation.guestId(),
-				collaborators.currentUserId(), Instant.now(clock));
+				collaborators.currentUserId(), Instant.now(clock), reservation.code(), reservation.totalAmount());
 		var saved = stays.save(stay);
 		collaborators.markRoomOccupied(room.id());
 		try {

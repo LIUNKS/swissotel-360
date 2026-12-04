@@ -1,5 +1,6 @@
 package com.swissotel.swissotel360.billing.interfaces.events;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -10,5 +11,7 @@ public record StayCheckedInEventMessage(
 		Long reservationId,
 		Long guestId,
 		Long roomId,
-		Instant checkedInAt) {
+		Instant checkedInAt,
+		String reservationCode,
+		BigDecimal roomChargeAmount) {
 }

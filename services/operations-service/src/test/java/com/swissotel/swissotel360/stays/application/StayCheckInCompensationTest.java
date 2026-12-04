@@ -40,7 +40,8 @@ class StayCheckInCompensationTest {
 	void releasesOccupiedRoomWhenReservationCompletionFails() {
 		var roomUuid = UUID.randomUUID();
 		var reservation = new StayReservationSnapshot(UUID.randomUUID(), "SW26-COMP1", 20L, 2L,
-				LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 24), "confirmed", 100L);
+				LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 24), "confirmed", 100L,
+				new java.math.BigDecimal("350.00"));
 		var guest = new StayGuestSnapshot(20L, UUID.randomUUID(), null, "Ada Lovelace", "ada@swissotel.com",
 				"DNI", "12345678");
 		var room = new StayRoomSnapshot(30L, roomUuid, 2L, "301", "AVAILABLE");
@@ -67,7 +68,8 @@ class StayCheckInCompensationTest {
 	void attachesSuppressedExceptionWhenCompensationAlsoFails() {
 		var roomUuid = UUID.randomUUID();
 		var reservation = new StayReservationSnapshot(UUID.randomUUID(), "SW26-COMP2", 20L, 2L,
-				LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 24), "confirmed", 101L);
+				LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 24), "confirmed", 101L,
+				new java.math.BigDecimal("350.00"));
 		var guest = new StayGuestSnapshot(20L, UUID.randomUUID(), null, "Ada Lovelace", "ada@swissotel.com",
 				"DNI", "12345678");
 		var room = new StayRoomSnapshot(31L, roomUuid, 2L, "302", "AVAILABLE");

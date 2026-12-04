@@ -56,14 +56,47 @@ class BillingCommandServiceImplTest {
 		when(folios.findByStayId(42L)).thenReturn(Optional.empty());
 		when(folios.save(any(Folio.class))).thenAnswer(inv -> inv.getArgument(0));
 
-		service.registerFolio(new RegisterFolioCommand(42L));
+		service.registerFolio(new RegisterFolioCommand(42L, null, null));
 
 		verify(folios).save(any(Folio.class));
 		verify(processedEvents).markProcessed("stay.checked-in:42", "stay.checked-in", NOW);
 
 		when(processedEvents.exists("stay.checked-in:42")).thenReturn(true);
-		service.registerFolio(new RegisterFolioCommand(42L));
+		service.registerFolio(new RegisterFolioCommand(42L, null, null));
 		verify(folios).save(any(Folio.class));
+	}
+
+	@Test
+	void registerFolioAddsRoomChargeOnlyOnNewFolioWithPositiveAmount() {
+		when(processedEvents.exists("stay.checked-in:42")).thenReturn(false);
+		when(folios.findByStayId(42L)).thenReturn(Optional.empty());
+		when(folios.save(any(Folio.class))).thenAnswer(inv -> inv.getArgument(0));
+		var captor = org.mockito.ArgumentCaptor.forClass(Folio.class);
+
+		service.registerFolio(new RegisterFolioCommand(42L, "SW26-ABC", new BigDecimal("350.00")));
+		verify(folios).save(captor.capture());
+		var charges = captor.getValue().charges();
+		assertEquals(1, charges.size());
+		assertEquals("Alojamiento SW26-ABC", charges.get(0).concept());
+		assertEquals(new BigDecimal("350.00"), charges.get(0).amount());
+		assertEquals(null, charges.get(0).serviceRequestId());
+
+		// duplicate event: nothing more is saved
+		when(processedEvents.exists("stay.checked-in:42")).thenReturn(true);
+		service.registerFolio(new RegisterFolioCommand(42L, "SW26-ABC", new BigDecimal("350.00")));
+		verify(folios).save(any(Folio.class));
+	}
+
+	@Test
+	void registerFolioWithZeroAmountOpensFolioWithoutCharge() {
+		when(processedEvents.exists("stay.checked-in:43")).thenReturn(false);
+		when(folios.findByStayId(43L)).thenReturn(Optional.empty());
+		when(folios.save(any(Folio.class))).thenAnswer(inv -> inv.getArgument(0));
+		var captor = org.mockito.ArgumentCaptor.forClass(Folio.class);
+
+		service.registerFolio(new RegisterFolioCommand(43L, "SW26-ABC", BigDecimal.ZERO));
+		verify(folios).save(captor.capture());
+		assertEquals(0, captor.getValue().charges().size());
 	}
 
 	@Test

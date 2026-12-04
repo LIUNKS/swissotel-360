@@ -17,15 +17,17 @@ class StayAggregateTest {
 
 	@Test
 	void checkInIssuesActiveKeyAndPublishesEvent() {
-		var stay = Stay.checkIn(1L, 2L, 3L, 4L, IN);
+		var stay = Stay.checkIn(1L, 2L, 3L, 4L, IN, "SW26-X", new java.math.BigDecimal("350.00"));
 		assertEquals(StayStatus.ACTIVE, stay.status());
 		assertEquals(12, stay.activeKey().orElseThrow().accessCode().length());
-		assertTrue(stay.domainEvents().stream().anyMatch(StayCheckedIn.class::isInstance));
+		var evt = (StayCheckedIn) stay.domainEvents().stream().filter(StayCheckedIn.class::isInstance).findFirst().orElseThrow();
+		assertEquals("SW26-X", evt.reservationCode());
+		assertEquals(new java.math.BigDecimal("350.00"), evt.roomChargeAmount());
 	}
 
 	@Test
 	void checkOutClosesStayRevokesKeysAndRejectsSecondCheckOut() {
-		var stay = Stay.checkIn(1L, 2L, 3L, 4L, IN);
+		var stay = Stay.checkIn(1L, 2L, 3L, 4L, IN, "SW26-X", new java.math.BigDecimal("350.00"));
 		stay.checkOut(OUT);
 		assertEquals(StayStatus.CLOSED, stay.status());
 		assertEquals(OUT, stay.checkedOutAt());
@@ -38,7 +40,7 @@ class StayAggregateTest {
 
 	@Test
 	void issuingKeyRevokesPreviousOne() {
-		var stay = Stay.checkIn(1L, 2L, 3L, 4L, IN);
+		var stay = Stay.checkIn(1L, 2L, 3L, 4L, IN, "SW26-X", new java.math.BigDecimal("350.00"));
 		var first = stay.activeKey().orElseThrow();
 		var second = stay.issueKey(OUT);
 		assertEquals(KeyStatus.REVOKED, first.status());

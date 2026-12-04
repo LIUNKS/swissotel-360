@@ -27,7 +27,7 @@ class OperationsRabbitEventBridgeTest {
 	@Test
 	void forwardsCommittedIntegrationEventsToExpectedRoutingKeys() {
 		var stayCheckedIn = new StayCheckedInIntegrationEvent(
-				UUID.randomUUID(), 12L, 34L, 56L, 78L, Instant.parse("2026-11-22T12:00:00Z"));
+				UUID.randomUUID(), 12L, 34L, 56L, 78L, Instant.parse("2026-11-22T12:00:00Z"), "SW26-X", new BigDecimal("350.00"));
 		var stayCheckedOut = new StayCheckedOutIntegrationEvent(
 				UUID.randomUUID(), 12L, 56L, 78L, Instant.parse("2026-11-23T11:00:00Z"));
 		var serviceCompleted = new ServiceRequestCompletedIntegrationEvent(
@@ -52,7 +52,7 @@ class OperationsRabbitEventBridgeTest {
 				.when(rabbitTemplate).convertAndSend(anyString(), anyString(), any(Object.class));
 
 		var event = new StayCheckedInIntegrationEvent(
-				UUID.randomUUID(), 12L, 34L, 56L, 78L, Instant.parse("2026-11-22T12:00:00Z"));
+				UUID.randomUUID(), 12L, 34L, 56L, 78L, Instant.parse("2026-11-22T12:00:00Z"), "SW26-X", new BigDecimal("350.00"));
 
 		assertDoesNotThrow(() -> bridge.onStayCheckedIn(event));
 	}

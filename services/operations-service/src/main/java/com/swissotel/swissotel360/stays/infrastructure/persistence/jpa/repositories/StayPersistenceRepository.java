@@ -13,5 +13,7 @@ public interface StayPersistenceRepository extends JpaRepository<StayPersistence
 
 	List<StayPersistenceEntity> findAllByOrderByCheckedInAtDesc();
 
+	List<StayPersistenceEntity> findByGuestIdAndStatusOrderByCheckedInAtDesc(Long guestId, String status);
+
 	List<StayPersistenceEntity> findByStatusOrderByCheckedInAtDesc(String status);
 }

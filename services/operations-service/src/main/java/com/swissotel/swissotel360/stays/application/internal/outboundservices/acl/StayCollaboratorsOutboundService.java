@@ -12,6 +12,8 @@ public interface StayCollaboratorsOutboundService {
 
 	Optional<StayGuestSnapshot> findGuest(Long guestId);
 
+	Optional<StayGuestSnapshot> findGuestByUserId(Long userId);
+
 	Optional<StayRoomSnapshot> findRoom(UUID roomPublicId);
 
 	Optional<StayRoomSnapshot> findRoom(Long roomId);

@@ -18,6 +18,8 @@ public interface StayRepository {
 
 	boolean existsByReservationId(Long reservationId);
 
+	List<Stay> findActiveByGuestId(Long guestId);
+
 	/** @param status optional filter, null returns every stay */
 	List<Stay> findAll(StayStatus status);
 }

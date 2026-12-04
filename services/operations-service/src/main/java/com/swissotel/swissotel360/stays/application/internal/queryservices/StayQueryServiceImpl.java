@@ -34,6 +34,13 @@ public final class StayQueryServiceImpl implements StayQueryService {
 	}
 
 	@Override
+	public List<StayView> listMine() {
+		return collaborators.findGuestByUserId(collaborators.currentUserId())
+				.map(g -> stays.findActiveByGuestId(g.id()).stream().map(this::view).toList())
+				.orElse(List.of());
+	}
+
+	@Override
 	public Optional<Stay> findByPublicId(UUID id) {
 		return stays.findByPublicId(new StayId(id));
 	}
