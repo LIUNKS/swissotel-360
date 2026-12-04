@@ -1,0 +1,7 @@
+export * from './client'
+export * as iam from './iam'
+export * as guests from './guests'
+export * as rooms from './rooms'
+export * as reservations from './reservations'
+export * as operations from './operations'
+export * as billing from './billing'
